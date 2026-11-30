@@ -512,13 +512,6 @@ function init(){
 				});
 	}
 
-	if(oauth_auth_status == "2"){
-		if(aae_ddnsinfo == "ns1.asuscomm.com" && ddns_hostname_x_t.indexOf(".asuscomm.com") != "-1" && ddns_replace_status == "1")
-			$("#ddns_server_x option[value='WWW.ASUS.COM.CN']").remove();
-		else if(aae_ddnsinfo == "ns1.asuscomm.cn" && ddns_hostname_x_t.indexOf(".asuscomm.cn") != "-1" && ddns_replace_status == "1")
-			$("#ddns_server_x option[value='WWW.ASUS.COM']").remove();
-	}
-
     $('#ddns_security_info_1').attr({'style':'text-decoration: underline','href':'https://nw-dlcdnet.asus.com/support/forward.html?model=&type=Faq&lang='+ui_lang+'&kw=&num=171'});
     $('#ddns_security_info_2').attr({'style':'text-decoration: underline','href':'https://nw-dlcdnet.asus.com/support/forward.html?model=&type=Faq&lang='+ui_lang+'&kw=&num=107'});
 
@@ -529,10 +522,6 @@ function init(){
     else if(isSupport("tuf")){
         document.querySelector('#ddns_help').classList.add('tuf');
         document.querySelector('#ddns_copy').classList.add('tuf');
-    }
-
-    if(isSupport("noasusddns")){
-        $("#ddns_server_x option[value='WWW.ASUS.COM']").remove();
     }
 }
 
@@ -673,10 +662,7 @@ function ddns_load_body(){
         if(ddns_server_x.indexOf("WWW.ASUS.COM") != -1 || ddns_server_x == ""){
             document.form.ddns_hostname_x.parentNode.style.display = "none";
             document.form.DDNSName.parentNode.style.display = "";
-			if(ddns_server_x.indexOf(".CN") != -1)
-				$("#domain_text").text(".asuscomm.cn");
-			else
-				$("#domain_text").text(".asuscomm.com");
+			$("#domain_text").text(".asuscomm.com");
             var ddns_hostname_title = ddns_hostname_x_t.substring(0, ddns_hostname_x_t.indexOf($("#domain_text").text()));
             if(ddns_hostname_x_t != '' && ddns_hostname_title)
                 document.getElementById("DDNSName").value = ddns_hostname_title;
@@ -822,7 +808,7 @@ function validForm(){
 			return false;
 		}
 		else{
-			if(document.form.ddns_server_x.value.indexOf("WWW.ASUS.COM") != -1){		//WWW.ASUS.COM	or WWW.ASUS.COM.CN
+			if(document.form.ddns_server_x.value.indexOf("WWW.ASUS.COM") != -1){
 				if(document.form.DDNSName.value == ""){
 					alert(`<#LANHostConfig_x_DDNS_alarm_14#>`);
 					document.form.DDNSName.focus();
@@ -1022,10 +1008,7 @@ function change_ddns_setting(v){
 			document.form.ddns_hostname_x.parentNode.style.display = "none";
 			document.form.ddns_hostname_x.parentNode.parentNode.parentNode.style.display = "";
 			document.form.DDNSName.parentNode.style.display = "";
-			if(v.indexOf(".CN") != -1)
-				$("#domain_text").text(".asuscomm.cn");
-			else
-				$("#domain_text").text(".asuscomm.com");
+			$("#domain_text").text(".asuscomm.com");
 			var ddns_hostname_title = ddns_hostname_x_t.substring(0, ddns_hostname_x_t.indexOf($("#domain_text").text()));
 			if(ddns_hostname_x_t != '' && ddns_hostname_title)
 					document.getElementById("DDNSName").value = ddns_hostname_title;
