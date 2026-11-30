@@ -4551,6 +4551,13 @@ start_ddns(char *caller, int isAidisk)
 #ifdef RTCONFIG_INADYN
 	if (wan_public) { // private WAN IP
 #ifdef RTCONFIG_GETREALIP
+#ifdef RTCONFIG_IPV6
+		//NAT444(CGNAT), use ipv6 only, ddns server will discard private IP
+		//In China, if wan_ip is 10.x.x.x/100.x.x.x, there is a 95% probability that NAT444 is in use.
+		if(!strncmp(nvram_safe_get("territory_code"), "CN", 2) && nvram_get_int("ddns_ipv6_update") && nvram_pf_match(prefix, "proto", "pppoe"))
+			;
+		else
+#endif
 		if (nvram_get_int(strcat_r(prefix, "realip_state", tmp)) == 2) {
 			wan_ip = nvram_safe_get(strcat_r(prefix, "realip_ip", tmp));
 			/* use External WAN IP */
@@ -4947,14 +4954,22 @@ start_ddns(char *caller, int isAidisk)
 		}
 	} else {	// Custom DDNS
 		// Block until it completes and updates the DDNS update results in nvram
+#ifdef RTCONFIG_IPV6
+			run_custom_script("ddns-start", 120, wan_ip, ip6_addr);
+#else
 			run_custom_script("ddns-start", 120, wan_ip, NULL);
+#endif
 			return 0;
 	}
 #endif
 
 	if (ret == 0)
 		nvram_set_int("ddns_last_wan_unit", unit);
+#ifdef RTCONFIG_IPV6
+	run_custom_script("ddns-start", 0, wan_ip, ip6_addr);
+#else
 	run_custom_script("ddns-start", 0, wan_ip, NULL);
+#endif
 	return ret;
 }
 
@@ -4973,6 +4988,7 @@ stop_ddns(void)
 	if (nvram_match("ddns_tunbkrnet", "1")) {
 		int evalRet = eval("iptables-restore", "/tmp/filter_rules");
 		rule_apply_checking("services", __LINE__, "/tmp/filter_rules", evalRet);
+		run_custom_script("firewall-start", 0, get_wan_ifname(wan_primary_ifunit()), NULL);
 		nvram_unset("ddns_tunbkrnet");
 	}
 #ifdef RTCONFIG_OPENVPN
